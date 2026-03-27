@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MIST 2025 – MCDA Method Selector</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f7f6f2;
+    --surface: #ffffff;
+    --surface2: #f0efe9;
+    --border: #e0ddd4;
+    --border-strong: #c8c5bc;
+    --text: #1a1a18;
+    --text2: #6b6860;
+    --text3: #9e9b93;
+    --accent: #1a6b47;
+    --accent-light: #e8f5ef;
+    --accent2: #1e4d8c;
+    --accent2-light: #eaf0fb;
+    --accent3: #7c3aed;
+    --accent3-light: #f3eeff;
+    --warn: #b45309;
+    --warn-light: #fef3c7;
+    --radius: 10px;
+    --radius-sm: 6px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.04);
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  .tool-wrapper {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 32px 20px 60px;
+  }
+
+  /* Header */
+  .tool-header {
+    margin-bottom: 28px;
+  }
+  .tool-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: var(--accent-light);
+    border: 1px solid #b8dfc9;
+    padding: 4px 10px;
+    border-radius: 20px;
+    margin-bottom: 12px;
+  }
+  .tool-title {
+    font-size: 28px;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: -0.02em;
+    margin-bottom: 6px;
+  }
+  .tool-subtitle {
+    font-size: 14px;
+    color: var(--text2);
+  }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 4px;
+    margin-bottom: 24px;
+    width: fit-content;
+  }
+  .tab-btn {
+    padding: 8px 20px;
+    border: none;
+    background: transparent;
+    border-radius: var(--radius-sm);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text2);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .tab-btn.active {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: var(--shadow);
+  }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* ── INTERACTIVE TOOL ── */
+  .tool-grid {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 20px;
+    align-items: start;
+  }
+
+  .criteria-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .criterion-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    box-shadow: var(--shadow);
+  }
+  .criterion-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .criterion-code {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--accent);
+    background: var(--accent-light);
+    padding: 2px 7px;
+    border-radius: 4px;
+    border: 1px solid #b8dfc9;
+  }
+  .criterion-name {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+  }
+  .criterion-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .opt-btn {
+    font-family: inherit;
+    font-size: 12px;
+    padding: 5px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--text2);
+    cursor: pointer;
+    transition: all 0.18s;
+    white-space: nowrap;
+  }
+  .opt-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
+  .opt-btn.selected { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  /* Results panel */
+  .results-panel {
+    position: sticky;
+    top: 20px;
+  }
+  .results-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: var(--shadow-md);
+    margin-bottom: 12px;
+  }
+  .results-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .progress-label {
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--text3);
+    font-family: 'DM Mono', monospace;
+  }
+
+  .score-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 7px;
+  }
+  .score-method {
+    font-size: 12px;
+    font-family: 'DM Mono', monospace;
+    color: var(--text2);
+    width: 84px;
+    flex-shrink: 0;
+    text-align: right;
+  }
+  .score-bar-wrap {
+    flex: 1;
+    background: var(--surface2);
+    border-radius: 4px;
+    height: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .score-bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .score-pct {
+    position: absolute;
+    right: 7px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 11px;
+    font-weight: 500;
+    font-family: 'DM Mono', monospace;
+    color: var(--text);
+  }
+  .score-rank {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 600;
+    flex-shrink: 0;
+    color: #fff;
+  }
+
+  .top-card {
+    background: var(--accent-light);
+    border: 1px solid #b8dfc9;
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    margin-bottom: 12px;
+  }
+  .top-card-label { font-size: 11px; color: var(--accent); font-weight: 500; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.06em; }
+  .top-card-method { font-size: 20px; font-weight: 600; color: var(--accent); margin-bottom: 6px; }
+  .top-card-desc { font-size: 12px; color: var(--text2); line-height: 1.5; }
+
+  .empty-state {
+    text-align: center;
+    padding: 32px 16px;
+    color: var(--text3);
+    font-size: 13px;
+    line-height: 1.7;
+  }
+
+  .reset-btn {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid var(--border);
+    background: transparent;
+    border-radius: var(--radius-sm);
+    font-family: inherit;
+    font-size: 13px;
+    color: var(--text2);
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+  .reset-btn:hover { background: var(--surface2); color: var(--text); }
+
+  /* ── AI TOOL ── */
+  .ai-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+    max-width: 780px;
+  }
+
+  .api-key-bar {
+    background: var(--warn-light);
+    border: 1px solid #fcd34d;
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .api-key-bar label { font-size: 13px; font-weight: 500; color: var(--warn); white-space: nowrap; }
+  .api-key-bar input {
+    flex: 1;
+    min-width: 200px;
+    padding: 7px 12px;
+    border: 1px solid #fcd34d;
+    border-radius: var(--radius-sm);
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    background: #fffbeb;
+    color: var(--text);
+    outline: none;
+  }
+  .api-key-bar input:focus { border-color: var(--warn); }
+  .api-key-note { font-size: 11px; color: var(--warn); }
+
+  .chat-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-md);
+    display: flex;
+    flex-direction: column;
+    height: 520px;
+  }
+  .chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    scroll-behavior: smooth;
+  }
+  .chat-messages::-webkit-scrollbar { width: 4px; }
+  .chat-messages::-webkit-scrollbar-track { background: transparent; }
+  .chat-messages::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  .msg { display: flex; gap: 10px; }
+  .msg.user { justify-content: flex-end; }
+  .msg-bubble {
+    max-width: 80%;
+    padding: 11px 15px;
+    border-radius: var(--radius);
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  .msg.assistant .msg-bubble { background: var(--surface2); border: 1px solid var(--border); color: var(--text); border-radius: 4px 12px 12px 12px; }
+  .msg.user .msg-bubble { background: var(--accent); color: #fff; border-radius: 12px 4px 12px 12px; }
+  .msg-bubble strong { font-weight: 600; }
+  .msg-bubble .method-chip {
+    display: inline-block;
+    background: var(--accent-light);
+    color: var(--accent);
+    border: 1px solid #b8dfc9;
+    padding: 1px 8px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    font-family: 'DM Mono', monospace;
+    margin: 1px 2px;
+  }
+
+  .thinking-dots { display: flex; gap: 4px; align-items: center; padding: 6px 0; }
+  .thinking-dots span { width: 6px; height: 6px; background: var(--text3); border-radius: 50%; animation: dot-bounce 1.4s infinite ease-in-out; }
+  .thinking-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .thinking-dots span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes dot-bounce { 0%,80%,100%{transform:scale(0.6);opacity:0.4} 40%{transform:scale(1);opacity:1} }
+
+  .examples-row {
+    padding: 12px 16px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    background: var(--surface2);
+    border-radius: 0 0 var(--radius) var(--radius);
+  }
+  .example-chip {
+    font-size: 11px;
+    padding: 5px 11px;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    background: var(--surface);
+    color: var(--text2);
+    cursor: pointer;
+    transition: all 0.18s;
+    font-family: inherit;
+  }
+  .example-chip:hover { border-color: var(--accent2); color: var(--accent2); background: var(--accent2-light); }
+
+  .chat-input-row {
+    display: flex;
+    gap: 8px;
+    padding: 14px 16px;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    border-radius: 0 0 var(--radius) var(--radius);
+  }
+  .chat-input {
+    flex: 1;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-family: inherit;
+    font-size: 13px;
+    color: var(--text);
+    background: var(--surface2);
+    outline: none;
+    resize: none;
+    line-height: 1.5;
+    transition: border-color 0.18s;
+  }
+  .chat-input:focus { border-color: var(--accent2); background: var(--surface); }
+  .send-btn {
+    padding: 10px 18px;
+    background: var(--accent2);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.18s;
+    align-self: flex-end;
+  }
+  .send-btn:hover { background: #163f73; }
+  .send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* Footer */
+  .tool-footer {
+    margin-top: 32px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--text3);
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .footer-sep { color: var(--border); }
+
+  @media (max-width: 768px) {
+    .tool-grid { grid-template-columns: 1fr; }
+    .results-panel { position: static; }
+    .criterion-options { flex-direction: column; }
+    .opt-btn { text-align: left; border-radius: var(--radius-sm); }
+  }
+</style>
+</head>
+<body>
+<div class="tool-wrapper">
+
+  <div class="tool-header">
+    <div class="tool-badge">MIST 2025</div>
+    <h1 class="tool-title">MCDA Method Selector</h1>
+    <p class="tool-subtitle">Multi-Criteria Decision Analysis · Index of Suitability Tool · 20 methods · 14 criteria</p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('interactive')">Interactive tool</button>
+    <button class="tab-btn" onclick="switchTab('ai')">AI assistant</button>
+  </div>
+
+  <!-- INTERACTIVE TAB -->
+  <div id="tab-interactive" class="tab-panel active">
+    <div class="tool-grid">
+      <div class="criteria-list" id="criteria-list"></div>
+      <div class="results-panel">
+        <div id="top-recommendation"></div>
+        <div class="results-card">
+          <div class="results-title">
+            <span>Suitability index</span>
+            <span class="progress-label" id="progress-label">0 / 14</span>
+          </div>
+          <div id="scores-list"><div class="empty-state">Select criteria on the left<br>to see ranked results</div></div>
+        </div>
+        <button class="reset-btn" onclick="resetAll()">↺ Reset all selections</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI TAB -->
+  <div id="tab-ai" class="tab-panel">
+    <div class="ai-layout">
+      <div class="api-key-bar">
+        <label>Anthropic API Key</label>
+        <input type="password" id="api-key-input" placeholder="sk-ant-..." />
+        <span class="api-key-note">Get yours free at console.anthropic.com · Key stays in your browser only</span>
+      </div>
+      <div class="chat-box">
+        <div class="chat-messages" id="chat-messages"></div>
+        <div class="examples-row" id="examples-row">
+          <span style="font-size:11px;color:var(--text3);align-self:center">Try:</span>
+          <button class="example-chip" onclick="useExample(this)">Rank 20 renewable energy techs with mixed qualitative/quantitative data and multiple stakeholders</button>
+          <button class="example-chip" onclick="useExample(this)">Select a solar farm location, easy to understand method, single expert decision-maker</button>
+          <button class="example-chip" onclick="useExample(this)">Evaluate 5 energy storage options using qualitative expert judgements, hierarchical criteria structure</button>
+        </div>
+        <div class="chat-input-row">
+          <textarea class="chat-input" id="chat-input" rows="2" placeholder="Describe your decision-making context…" onkeydown="handleKey(event)"></textarea>
+          <button class="send-btn" id="send-btn" onclick="sendMessage()">Send →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tool-footer">
+    <span>MIST 2025 · Aasa et al.</span>
+    <span class="footer-sep">|</span>
+    <span>Ardhi University & University of Johannesburg</span>
+    <span class="footer-sep">|</span>
+    <span>20 MCDA methods · 14 evaluation criteria</span>
+  </div>
+</div>
+
+<script>
+const METHODS = ["AHP","ELECTRE","PROMETHEE","TOPSIS","ANP","VIKOR","DEMATEL","MULTIMOORA","MOORA","WASPAS","COPRA","DEA","MAUT","MAVT","ASPID","BWM","EDAS","ERA","SMART","WSM"];
+
+const METHOD_DESC = {
+  AHP:"Analytic Hierarchy Process – pairwise comparison of hierarchical criteria using a 9-score system. Suitable for multiple decision-makers.",
+  ELECTRE:"Elimination And Choice Transcribing Reality – outranking method for sorting alternatives into ordered categories.",
+  PROMETHEE:"Preference Ranking Organization Method – outranking based on 6 preference functions, concordance and discordance.",
+  TOPSIS:"Technique for Order Preference by Similarity to Ideal Solutions – minimises distance to ideal and maximises distance to anti-ideal.",
+  ANP:"Analytic Network Process – non-linear evolution of AHP using Markov-chain aggregation with network relationships between criteria.",
+  VIKOR:"MUltiCriteria Optimization and Compromise Solution – compensatory version of TOPSIS minimising distance to ideal solution.",
+  DEMATEL:"DEcision MAking Trial and Evaluation Laboratory – uses direct-influence diagrams to model interdependencies among criteria.",
+  MULTIMOORA:"Multiplicative Multi-Objective Optimization on Ratio Analysis – adaptation of MOORA using multiplicative operator.",
+  MOORA:"Multiobjective Optimization on Ratio Analysis – ratio-driven normalisation, no weights required.",
+  WASPAS:"Weighted Aggregated Sum Product Assessment – combination of WPM and WSM for accurate solution estimates.",
+  COPRA:"Combinative Distance-Based Assessment – separates maximising and minimising criteria for improved precision.",
+  DEA:"Data Envelopment Analysis – nonparametric programming for evaluating relative efficiencies of decision units.",
+  MAUT:"Multi-Attribute Utility Theory – represents preferences as a global utility function accounting for probable risks.",
+  MAVT:"Multi-Attribute Value Theory – simplified MAUT using value functions without risk probability.",
+  ASPID:"Analysis and Synthesis of Parameters under Information Deficiency – AHP-like method for policy evaluation under uncertainty.",
+  BWM:"Best Worst Method – structured pairwise comparison against best and worst decision criteria.",
+  EDAS:"Evaluation Based on Distance from Average Solution – uses positive and negative distance from average.",
+  ERA:"Evidence Reasoning Algorithm – evidence-based approach for problems with quantitative and qualitative criteria under uncertainty.",
+  SMART:"Simple Multi-attribute Rating Technique – simplified MAVT with linear utility function assuming independent criteria.",
+  WSM:"Weighted Sum Method – global performance computed as weighted algebraic sum of criterion evaluations."
+};
+
+const VARIABLES = {
+  A:{label:"Size of evaluation elements",options:{A_1:{label:"Small number of both criteria and alternatives",methods:[]},A_2:{label:"Small criteria, large alternatives",methods:["MAUT","MAVT","SMART"]},A_3:{label:"Large criteria, small alternatives",methods:["AHP","ANP","DEMATEL","COPRA","ASPID","BWM"]},A_4:{label:"Large number of both",methods:["PROMETHEE","TOPSIS","VIKOR","MULTIMOORA","MOORA","WASPAS","DEA","EDAS","WSM"]}}},
+  B:{label:"Nature of indicators' values",options:{B_1:{label:"Qualitative",methods:["AHP","ELECTRE","PROMETHEE","TOPSIS","ANP","DEMATEL","WASPAS","COPRA","MAUT","MAVT","BWM","EDAS","SMART","WSM"]},B_2:{label:"Quantitative",methods:["ELECTRE","PROMETHEE","TOPSIS","VIKOR","MULTIMOORA","MOORA","WASPAS","COPRA","DEA","MAUT","MAVT","BWM","EDAS","ERA","SMART","WSM"]},B_3:{label:"Mixed (both)",methods:["ELECTRE","PROMETHEE","TOPSIS","WASPAS","COPRA","MAUT","MAVT","ASPID","BWM","SMART","WSM"]}}},
+  C:{label:"Number of decision-makers",options:{C_1:{label:"Single decision-maker",methods:["DEA","BWM"]},C_2:{label:"Many decision-makers",methods:["AHP","ELECTRE","PROMETHEE","ANP","DEMATEL","MULTIMOORA","MOORA","COPRA","MAUT","MAVT","ASPID","BWM","EDAS","ERA"]},C_3:{label:"Extensible to many",methods:["PROMETHEE","TOPSIS","VIKOR","WASPAS","MAUT","MAVT","SMART","WSM"]}}},
+  D:{label:"Type of solution sought",options:{D_1:{label:"Valid alternatives by objective",methods:["ELECTRE"]},D_2:{label:"Best alternative by objective",methods:["AHP","PROMETHEE","ANP","WASPAS","COPRA","MAUT","MAVT","ASPID","BWM","SMART","WSM"]},D_3:{label:"Alternative closest to objective",methods:["TOPSIS","VIKOR","MULTIMOORA","MOORA","DEA","EDAS"]}}},
+  E:{label:"Technical support needed",options:{E_1:{label:"Not required",methods:["AHP","PROMETHEE","TOPSIS","VIKOR","DEMATEL","MULTIMOORA","MOORA","WASPAS","COPRA","DEA","BWM","EDAS","SMART","WSM"]},E_2:{label:"Required",methods:["ELECTRE","ANP","MAUT","MAVT","ASPID"]}}},
+  F:{label:"Type of decision problem",options:{F_1:{label:"Ranking / choice",methods:["AHP","ELECTRE","PROMETHEE","TOPSIS","ANP","VIKOR","DEMATEL","MULTIMOORA","MOORA","WASPAS","COPRA","DEA","MAUT","MAVT","ASPID","BWM","EDAS","ERA","SMART","WSM"]},F_2:{label:"Sorting",methods:["AHP","ELECTRE","WSM"]},F_3:{label:"Description / evaluation",methods:["AHP","DEA","MAVT","ASPID","WSM"]},F_4:{label:"Portfolio selection",methods:["AHP","ELECTRE","ANP","MAUT"]}}},
+  G:{label:"Solution approach",options:{G_1:{label:"Full aggregation",methods:["AHP","ANP","WASPAS","MAUT","MAVT","ASPID","BWM","SMART","WSM"]},G_2:{label:"Outranking",methods:["ELECTRE","PROMETHEE","COPRA"]},G_3:{label:"Goal / reference level",methods:["TOPSIS","VIKOR","DEMATEL","DEA","EDAS"]},G_4:{label:"Mixed aggregation",methods:["MULTIMOORA","MOORA"]}}},
+  H:{label:"Ease of use",options:{H_1:{label:"Easy",methods:["TOPSIS","VIKOR","MULTIMOORA","MOORA","WASPAS","COPRA","DEA","BWM","EDAS","SMART","WSM"]},H_2:{label:"Moderate",methods:["PROMETHEE","DEMATEL","DEA"]},H_3:{label:"Hard / complex",methods:["AHP","ELECTRE","ANP","MAUT","MAVT","ASPID"]}}},
+  I:{label:"Implementation procedure",options:{I_1:{label:"Pairwise ratio comparisons",methods:["AHP","WASPAS","BWM"]},I_2:{label:"Pairwise + cause-effect",methods:["DEMATEL","WASPAS"]},I_3:{label:"Pairwise + interdependencies",methods:["ANP","WASPAS"]},I_4:{label:"Indifference/preference thresholds",methods:["PROMETHEE"]},I_5:{label:"Indifference/preference/veto thresholds",methods:["ELECTRE"]},I_6:{label:"Ideal and anti-ideal option",methods:["TOPSIS"]},I_7:{label:"Close to the ideal",methods:["VIKOR"]},I_8:{label:"No subjective inputs",methods:["DEA"]},I_9:{label:"Utility function",methods:["MAUT"]},I_10:{label:"Value function",methods:["MAVT"]},I_11:{label:"Best and worst option",methods:["MULTIMOORA","MOORA","COPRA"]},I_12:{label:"Positive/negative distance from average",methods:["EDAS"]},I_13:{label:"Mathematical weighting factors",methods:["ASPID"]},I_14:{label:"Structured pairwise comparison",methods:["BWM"]}}},
+  J:{label:"Output typology",options:{J_1:{label:"Partial order – pairwise degrees",methods:["ELECTRE","PROMETHEE"]},J_2:{label:"Total order – pairwise degrees",methods:["ELECTRE","PROMETHEE"]},J_3:{label:"Full order by scores",methods:["AHP","ANP","MULTIMOORA","MOORA","WASPAS","COPRA","MAUT","MAVT","BWM","SMART","WSM"]},J_4:{label:"Full order – closest to aim",methods:["TOPSIS","VIKOR","EDAS"]},J_5:{label:"Partial order with effectiveness score",methods:["DEA"]},J_6:{label:"Full order by index",methods:["ASPID"]}}},
+  K:{label:"Decision problem solution",options:{K_1:{label:"N categories of equal score",methods:["ELECTRE","PROMETHEE"]},K_2:{label:"Highest global score",methods:["AHP","ANP","DEMATEL","MULTIMOORA","MOORA","WASPAS","COPRA","MAUT","MAVT","ASPID","BWM","WSM"]},K_3:{label:"Closest score to ideal solution",methods:["TOPSIS","VIKOR","DEA","EDAS"]}}},
+  L:{label:"Structure of criteria",options:{L_1:{label:"Flat / none",methods:["ELECTRE","TOPSIS","VIKOR","DEMATEL","MULTIMOORA","MOORA","WASPAS","COPRA","DEA","MAUT","MAVT","ASPID","BWM","EDAS","SMART","WSM"]},L_2:{label:"Hierarchy",methods:["AHP","ELECTRE","PROMETHEE","TOPSIS","ANP","DEMATEL","MAVT"]},L_3:{label:"Network",methods:["ELECTRE","ANP"]}}},
+  M:{label:"Software support",options:{M_1:{label:"No software needed",methods:["VIKOR","DEMATEL","MULTIMOORA","MOORA","WASPAS","COPRA","ASPID","BWM","EDAS","WSM"]},M_2:{label:"Software available",methods:["AHP","ELECTRE","PROMETHEE","TOPSIS","ANP","DEA","MAUT","MAVT","SMART"]}}},
+  N:{label:"Degree of use in energy planning",options:{N_1:{label:"Low",methods:["MOORA","WASPAS","COPRA","DEA","MAUT","MAVT","ASPID","BWM","EDAS","ERA","SMART","WSM"]},N_2:{label:"Moderate",methods:["DEMATEL","MULTIMOORA"]},N_3:{label:"High",methods:["AHP","ELECTRE","PROMETHEE","TOPSIS","ANP","VIKOR"]}}}
+};
+
+const BAR_COLORS = ["#1a6b47","#1a6b47","#1e4d8c","#6d28d9","#b45309","#374151"];
+
+let selections = {};
+
+function buildCriteria() {
+  const list = document.getElementById('criteria-list');
+  Object.entries(VARIABLES).forEach(([code, vdata]) => {
+    const card = document.createElement('div');
+    card.className = 'criterion-card';
+    const labelDiv = document.createElement('div');
+    labelDiv.className = 'criterion-label';
+    labelDiv.innerHTML = `<span class="criterion-code">${code}</span><span class="criterion-name">${vdata.label}</span>`;
+    card.appendChild(labelDiv);
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'criterion-options';
+    Object.entries(vdata.options).forEach(([key, opt]) => {
+      const btn = document.createElement('button');
+      btn.className = 'opt-btn';
+      btn.textContent = opt.label;
+      btn.dataset.code = code;
+      btn.dataset.key = key;
+      btn.onclick = () => toggleOption(code, key, btn);
+      optsDiv.appendChild(btn);
+    });
+    card.appendChild(optsDiv);
+    list.appendChild(card);
+  });
+}
+
+function toggleOption(code, key, btn) {
+  const current = selections[code];
+  document.querySelectorAll(`[data-code="${code}"]`).forEach(b => b.classList.remove('selected'));
+  if (current === key) { delete selections[code]; }
+  else { selections[code] = key; btn.classList.add('selected'); }
+  updateResults();
+}
+
+function computeScores() {
+  const scores = {};
+  METHODS.forEach(m => scores[m] = 0);
+  const answered = Object.keys(selections).length;
+  if (answered === 0) return { scores, answered };
+  Object.entries(selections).forEach(([code, key]) => {
+    const opts = VARIABLES[code]?.options[key];
+    if (opts) opts.methods.forEach(m => scores[m]++);
+  });
+  return { scores, answered };
+}
+
+function updateResults() {
+  const { scores, answered } = computeScores();
+  document.getElementById('progress-label').textContent = `${answered} / 14`;
+
+  if (answered === 0) {
+    document.getElementById('scores-list').innerHTML = '<div class="empty-state">Select criteria on the left<br>to see ranked results</div>';
+    document.getElementById('top-recommendation').innerHTML = '';
+    return;
+  }
+
+  const sorted = METHODS.map(m => ({ m, s: scores[m] })).sort((a,b) => b.s - a.s);
+  const maxS = sorted[0].s || 1;
+
+  let html = '';
+  sorted.forEach((item, i) => {
+    const pct = Math.round((item.s / answered) * 100);
+    const barW = Math.round((item.s / maxS) * 100);
+    const color = i === 0 ? BAR_COLORS[0] : i < 3 ? BAR_COLORS[2] : i < 5 ? BAR_COLORS[3] : '#d1d0c9';
+    const rankHtml = i < 3 ? `<div class="score-rank" style="background:${color}">${i+1}</div>` : '<div style="width:20px"></div>';
+    html += `<div class="score-row">
+      <div class="score-method">${item.m}</div>
+      <div class="score-bar-wrap">
+        <div class="score-bar-fill" style="width:${barW}%;background:${color}"></div>
+        <span class="score-pct">${pct}%</span>
+      </div>
+      ${rankHtml}
+    </div>`;
+  });
+  document.getElementById('scores-list').innerHTML = html;
+
+  const top = sorted[0];
+  const topPct = Math.round((top.s / answered) * 100);
+  document.getElementById('top-recommendation').innerHTML = `
+    <div class="top-card">
+      <div class="top-card-label">Top recommendation · ${topPct}% match</div>
+      <div class="top-card-method">${top.m}</div>
+      <div class="top-card-desc">${METHOD_DESC[top.m]}</div>
+    </div>`;
+}
+
+function resetAll() {
+  selections = {};
+  document.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('selected'));
+  updateResults();
+}
+
+// Tabs
+function switchTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach((b,i) => b.classList.toggle('active', (i===0&&tab==='interactive')||(i===1&&tab==='ai')));
+  document.getElementById('tab-interactive').classList.toggle('active', tab === 'interactive');
+  document.getElementById('tab-ai').classList.toggle('active', tab === 'ai');
+}
+
+// ── AI CHAT ──
+const SYSTEM = `You are an expert in Multi-Criteria Decision Analysis (MCDA) method selection using the MIST 2025 framework (MCDA Index of Suitability Tool). Analyse the user's natural language description of their decision context and recommend the most suitable MCDA methods from these 20: AHP, ELECTRE, PROMETHEE, TOPSIS, ANP, VIKOR, DEMATEL, MULTIMOORA, MOORA, WASPAS, COPRA, DEA, MAUT, MAVT, ASPID, BWM, EDAS, ERA, SMART, WSM.
+
+The 14 MIST criteria are:
+A-Size: A1=small both, A2=small criteria/large alts, A3=large criteria/small alts, A4=large both
+B-Nature: B1=qualitative, B2=quantitative, B3=mixed
+C-DMs: C1=single, C2=many, C3=extensible
+D-Solution: D1=valid alts, D2=best alt, D3=closest to objective
+E-Tech support: E1=not needed, E2=needed
+F-Problem type: F1=ranking, F2=sorting, F3=description, F4=portfolio
+G-Approach: G1=full aggregation, G2=outranking, G3=goal/reference, G4=mixed
+H-Ease: H1=easy, H2=moderate, H3=hard
+I-Procedure: I1=pairwise ratio, I2=pairwise+cause-effect, I3=pairwise+interdependencies, I4=preference thresholds, I5=+veto, I6=ideal/anti-ideal, I7=close to ideal, I8=no subjective, I9=utility function, I10=value function, I11=best/worst, I12=pos/neg distance, I13=math weighting, I14=structured pairwise
+J-Output: J1=partial order pairwise, J2=total order pairwise, J3=full order scores, J4=full order closest to aim, J5=partial+effectiveness, J6=full order index
+K-Solution: K1=N categories, K2=highest global score, K3=closest to ideal
+L-Criteria: L1=flat, L2=hierarchy, L3=network
+M-Software: M1=not needed, M2=available
+N-Usage in energy: N1=low, N2=moderate, N3=high
+
+Respond in a clear, structured format:
+1. Briefly restate your interpretation of their context (2-3 sentences)
+2. List the criteria you've inferred (e.g. "A: A4, B: B1, C: C2...")
+3. Rank the top 5 methods with a suitability percentage (matched criteria / total criteria × 100)
+4. Explain why the #1 method is the best fit in 2-3 sentences
+5. Note any important caveats or assumptions
+
+Keep responses concise and actionable. Use **bold** for method names.`;
+
+let chatHistory = [];
+let isLoading = false;
+
+function initChat() {
+  addMessage('assistant', 'Hello! I\'m your MCDA method selection assistant based on MIST 2025. Describe your decision-making context in plain language — for example, the number of alternatives and criteria you\'re evaluating, the type of data you have, whether one or many stakeholders are involved, and what kind of outcome you need. I\'ll recommend the most suitable method from 20 options.');
+}
+
+function addMessage(role, content) {
+  chatHistory.push({ role, content });
+  const container = document.getElementById('chat-messages');
+  const div = document.createElement('div');
+  div.className = `msg ${role}`;
+  const bubble = document.createElement('div');
+  bubble.className = 'msg-bubble';
+  if (role === 'assistant') {
+    bubble.innerHTML = formatAI(content);
+  } else {
+    bubble.textContent = content;
+  }
+  div.appendChild(bubble);
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+
+  // hide examples after first user message
+  if (role === 'user') document.getElementById('examples-row').style.display = 'none';
+}
+
+function formatAI(text) {
+  return text
+    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\b(AHP|ELECTRE|PROMETHEE|TOPSIS|ANP|VIKOR|DEMATEL|MULTIMOORA|MOORA|WASPAS|COPRA|DEA|MAUT|MAVT|ASPID|BWM|EDAS|ERA|SMART|WSM)\b/g, '<span class="method-chip">$1</span>')
+    .replace(/\n\n/g, '<br><br>')
+    .replace(/\n/g, '<br>');
+}
+
+function showThinking() {
+  const container = document.getElementById('chat-messages');
+  const div = document.createElement('div');
+  div.className = 'msg assistant';
+  div.id = 'thinking-msg';
+  div.innerHTML = '<div class="msg-bubble"><div class="thinking-dots"><span></span><span></span><span></span></div></div>';
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+}
+
+function removeThinking() {
+  const el = document.getElementById('thinking-msg');
+  if (el) el.remove();
+}
+
+async function sendMessage() {
+  if (isLoading) return;
+  const input = document.getElementById('chat-input');
+  const apiKey = document.getElementById('api-key-input').value.trim();
+  const text = input.value.trim();
+  if (!text) return;
+  if (!apiKey) {
+    alert('Please enter your Anthropic API key in the field above to use the AI assistant.');
+    document.getElementById('api-key-input').focus();
+    return;
+  }
+
+  isLoading = true;
+  document.getElementById('send-btn').disabled = true;
+  input.value = '';
+  addMessage('user', text);
+  showThinking();
+
+  try {
+    const messages = chatHistory.filter(m => m.role !== 'assistant' || chatHistory.indexOf(m) > 0)
+      .map(m => ({ role: m.role, content: m.content }));
+
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-calls': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: SYSTEM,
+        messages
+      })
+    });
+    const data = await res.json();
+    removeThinking();
+    if (data.error) {
+      addMessage('assistant', `Error: ${data.error.message}. Please check your API key.`);
+    } else {
+      const reply = data.content?.map(b => b.text || '').join('') || 'Could not generate a response. Please try again.';
+      addMessage('assistant', reply);
+    }
+  } catch(e) {
+    removeThinking();
+    addMessage('assistant', 'Network error. Please check your connection and API key, then try again.');
+  }
+  isLoading = false;
+  document.getElementById('send-btn').disabled = false;
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+}
+
+function useExample(btn) {
+  document.getElementById('chat-input').value = btn.textContent.trim();
+  document.getElementById('chat-input').focus();
+}
+
+// Init
+buildCriteria();
+initChat();
+</script>
+</body>
+</html>
